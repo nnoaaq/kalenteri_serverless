@@ -17,8 +17,8 @@ export const GET = async (req: NextRequest) => {
     cookieStore.set({
       name: "sessionId",
       value: data.sessionId,
-      httpOnly: false,
-      secure: false,
+      httpOnly: true,
+      secure: true,
       sameSite: "lax",
       path: "/",
     });
