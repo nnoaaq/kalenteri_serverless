@@ -1,0 +1,87 @@
+# "org" ensures this Service is used with the correct Serverless Framework Access Key.
+org: noajulkunen
+
+# "service" is the name of this project. This will also be added to your AWS resource names.
+service: backend
+
+useDotenv: true
+
+provider:
+  name: aws
+  region: eu-north-1
+  runtime: nodejs24.x
+  architecture: arm64
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+          Resource:
+            - Fn::GetAtt: [SessionsTable, Arn]
+  environment:
+    sessionsTable: ${env:SessionsTable}
+    GOOGLE_CLIENT_ID: ${env:GOOGLE_CLIENT_ID}
+    GOOGLE_CLIENT_SECRET: ${env:GOOGLE_CLIENT_SECRET}
+    GOOGLE_REDIRECT_URL: ${env:GOOGLE_REDIRECT_URL}
+
+plugins:
+  - serverless-offline
+
+functions:
+  createAuthUrl:
+    handler: auth.createAuthUrl
+    events:
+      - httpApi:
+          path: /auth/url
+          method: POST
+  handleCallback:
+    handler: auth.handleCallback
+    events:
+      - httpApi:
+          path: /auth/callback
+          method: GET
+  verifySession:
+    handler: session.verifySession
+    events:
+      - httpApi:
+          path: /session/verify
+          method: GET
+  getCalendars:
+    handler: calendar.getAllCalendars
+    events:
+      - httpApi:
+          path: /calendar/getAll
+          method: GET
+  saveEvents:
+    handler: calendar.saveEvents
+    events:
+      - httpApi:
+          path: /calendar/insert
+          method: POST
+
+resources:
+  Resources:
+    SessionsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${env:SessionsTable}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: pk
+            AttributeType: S
+          - AttributeName: sk
+            AttributeType: S
+        KeySchema:
+          - AttributeName: pk
+            KeyType: HASH
+          - AttributeName: sk
+            KeyType: RANGE
+        TimeToLiveSpecification:
+          AttributeName: expiresAt
+          Enabled: true
+      #  SSESpecification:
+      #   SSEEnabled: true
