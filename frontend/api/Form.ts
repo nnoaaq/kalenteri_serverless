@@ -25,7 +25,7 @@ export const handleFormSubmit = async (
     if (pdf.size >= 55555) throw new Error("Pdf-tiedosto on liian suuri");
     // LUODAAN PDF-PARSESTA PARSERI
     //const parser = new PDFParse({ data: await pdf.arrayBuffer() });
-    const { totalPages, text } = await extractText(pdf, { mergePages: true });
+    const { text } = await extractText(pdf, { mergePages: true });
     // "PALAUTUSLAATIKKO" KÄSITELLYILLE PÄIVILLE
     let readyWorkDays: WorkDay[] = [];
     // HAETAAN PDF-TIEDOSTON SISÄLTÖ TEKSTINÄ
