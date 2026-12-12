@@ -1,10 +1,7 @@
 "use server";
 import { WorkDay } from "./../types/Day";
 import { PDFParse } from "pdf-parse";
-// Selainkäytössä worker täytyy määrittää erikseen
-PDFParse.setWorker(
-  "https://cdn.jsdelivr.net/npm/pdf-parse@latest/dist/pdf-parse/web/pdf.worker.min.mjs",
-);
+
 import { saveToGoogleCalendar } from "./Calendar";
 import { createUnixTimeStamp, formatUnixTimeDifference } from "./utils/Time";
 
