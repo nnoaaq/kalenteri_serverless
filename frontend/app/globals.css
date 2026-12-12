@@ -1,4 +1,13 @@
 @import "tailwindcss";
+@theme {
+  --color-foreground: oklch(96.7% 0.001 286.375); /* ZINC-100 */
+  --color-background: oklch(14.1% 0.005 285.823); /* ZINC-950 */
+  --color-surface: oklch(21% 0.006 285.885); /* ZINC-900 */
+  --color-border: oklch(27.4% 0.006 286.033); /* ZINC-800 */
+  --color-error: oklch(45.5% 0.188 13.697); /* ROSE-800 */
+  --color-success: oklch(43.2% 0.095 166.913); /* EMERALD-800 */
+  --color-highlight: oklch(42.4% 0.199 265.638); /* BLUE-800 */
+}
 .loader {
   width: 45px;
   height: 20px;

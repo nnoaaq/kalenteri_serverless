@@ -1,4 +1,5 @@
 "use server";
+import { Calendar } from "@/types/Calendar";
 import { WorkDay } from "@/types/Day";
 
 import { cookies } from "next/headers";
@@ -18,8 +19,7 @@ export const getGoogleCalendars = async () => {
       },
     });
     if (!res.ok) throw new Error("Virhe backendin vastauksen kanssa");
-    const data: { calendars: { id: string; name: string }[] } =
-      await res.json();
+    const data: { calendars: Calendar[] } = await res.json();
     return data.calendars;
   } catch (error) {
     console.log("VIRHE::::::", error);
