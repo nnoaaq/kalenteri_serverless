@@ -1,4 +1,5 @@
 "use server";
+import { WorkDay } from "@/types/Day";
 
 import { cookies } from "next/headers";
 
@@ -25,20 +26,6 @@ export const getGoogleCalendars = async () => {
     return [];
   }
 };
-type WorkDay = {
-  day: string;
-  identifier: string | null;
-  start: string | null;
-  end: string | null;
-  content: string[] | null;
-  lunchBreak: {
-    start: string | null;
-    end: string | null;
-    duration: number | null;
-  } | null;
-  duration: number | null;
-  drivenLines: string | null;
-};
 /** TALLENNETAAN LÖYDETYT TYÖPÄIVÄT */
 export const saveToGoogleCalendar = async (
   workDays: WorkDay[],
@@ -50,7 +37,7 @@ export const saveToGoogleCalendar = async (
     const sessionIdInCookies = cookieStore.has("sessionId");
     if (!sessionIdInCookies) throw new Error("SessionId cookie puuttuu");
     const filteredWorkDays = workDays.filter(
-      (workDay) => workDay.start && workDay.end,
+      (workDay) => workDay.details?.start && workDay.details?.end,
     );
     // LÄHETETÄÄN SUODATETUT TYÖPÄIVÄT OMALLE BACKENDILLE
     const res = await fetch(`${databaseUrl}/calendar/insert`, {
@@ -63,8 +50,12 @@ export const saveToGoogleCalendar = async (
         workDays: filteredWorkDays,
       }),
     });
+    console.log("vastaus lisäyspyyntöön:", res);
+    const body = await res.json();
+    console.log(body);
     if (!res.ok) throw new Error(`Backend palautti statuksen (${res.status})`);
   } catch (error) {
+    console.log("Virhe tapahtumien lisäyksessä:", error);
     throw error;
   }
 };

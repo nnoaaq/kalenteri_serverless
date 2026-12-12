@@ -1,8 +1,8 @@
 "use client";
 import { getAndRedirectToAuthUrl } from "@/api/Auth";
 import { handleFormSubmit } from "@/api/Form";
+import { formatUnixTime, formatUnixTimeDifference } from "@/api/utils/Time";
 import { useActionState, useEffect, useState } from "react";
-
 export const Container = ({
   isLoggedIn,
   calendars,
@@ -22,18 +22,15 @@ export const Container = ({
     // POISTETAAN PAINIKE KÄYTÖSTÄ
     setVerifyButtonIsPressed(true);
     // KUTSUTAAN PALVELIMELLA AJETTAVAA FUNKTIOTA, PYYDETÄÄN KIRJAUTUMISLINKKIÄ
-    getAndRedirectToAuthUrl();
+    const err: { message: string } | undefined =
+      await getAndRedirectToAuthUrl();
+    if (err) {
+      // NÄYTETÄÄN VIRHE SIVULLA
+      setShowError(err.message);
+      // AKTIVOIDAAN TUNNISTAUDU NAPPI UUDELLEN
+      setVerifyButtonIsPressed(false);
+    }
   };
-  const formatDuration = (minutes: number | null | undefined): string => {
-    if (minutes == null) return "";
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return ` (${hours}h ${mins}min)`;
-  };
-  function convertToClock(IsoFormat: string) {
-    const dateObj = new Date(IsoFormat);
-    return `${dateObj.getHours()}:${dateObj.getMinutes()}`;
-  }
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-screen bg-zinc-950 text-zinc-200 p-2">
       <div className="border border-zinc-800 w-full max-w-250 rounded-xl  shadow-lg bg-zinc-900">
@@ -198,21 +195,20 @@ export const Container = ({
               </button>
             </div>
           </form>
-        </div>
-        {state?.workDays && (
-          <div className="p-2 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2 ">
-            {state.workDays.map((workDay) => (
-              <div
-                className="border border-zinc-700 rounded-xl shadow-lg p-2 h-fit text-center"
-                key={workDay.day}
-              >
-                <h2 className="flex items-center gap-2 justify-center text-2xl">
-                  {workDay.day}
-                </h2>
-                <p className="text-center text-xs">{workDay.identifier}</p>
-                {workDay.start && workDay.end && (
-                  <div className="flex flex-col items-center">
-                    <div className="flex mt-1 pt-2 border-t w-full border-zinc-600 gap-2 items-center justify-center">
+          {state?.workDays && (
+            <div className="p-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+              {state.workDays.map((workDay) => (
+                <div
+                  key={workDay.day}
+                  className="border border-zinc-800 rounded-xl shadow-lg p-2 text-center flex flex-col items-center gap-1 h-fit"
+                >
+                  <h2 className="text-xl border-b border-zinc-700">
+                    {workDay.day}
+                  </h2>
+                  <p className="text-xs">{workDay?.identifier}</p>
+                  <p className="text-xs">{workDay?.summary}</p>
+                  {workDay.details?.start && workDay.details.end && (
+                    <div className="flex flex-col items-center pt-2  border-t border-zinc-800">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
@@ -227,51 +223,36 @@ export const Container = ({
                           d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
                         />
                       </svg>
+                      <p>{`${formatUnixTime(workDay.details.start)} - ${formatUnixTime(workDay.details.end)}`}</p>
+                      <p>{`(${formatUnixTimeDifference(workDay.details.start, workDay.details.end)})`}</p>
                     </div>
-                    <p>
-                      {convertToClock(workDay.start)} -{" "}
-                      {convertToClock(workDay.end)}
-                    </p>
-                    {workDay.duration && (
-                      <p className="text-xs">
-                        {formatDuration(workDay.duration)}
-                      </p>
+                  )}
+                  {workDay.details?.lunchBreak?.start &&
+                    workDay.details?.lunchBreak?.end && (
+                      <div className="flex flex-col items-center pt-2  border-t border-zinc-800">
+                        <svg
+                          stroke="currentColor"
+                          fill="currentColor"
+                          strokeWidth="0"
+                          role="img"
+                          viewBox="0 0 24 24"
+                          height="1em"
+                          width="1em"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path d="M6.619 13.59 1.444 8.427c-1.925-1.939-1.925-5.063 0-6.989l8.666 8.642-3.491 3.51m6.551-.42 8.51 8.49-1.76 1.74-8.48-8.48-8.502 8.48-1.741-1.74L13.12 9.739l-.25-.272a2.448 2.448 0 0 1 0-3.472L18.23.6l1.14 1.135-3.99 4.024 1.18 1.161 3.99-4.012 1.15 1.136-4.01 4 1.15 1.189 4.03-4.017L24 6.377l-5.4 5.353c-.95.96-2.51.96-3.46 0l-.27-.25z"></path>
+                        </svg>
+                        <p>
+                          {`${formatUnixTime(workDay.details?.lunchBreak?.start)} - ${formatUnixTime(workDay.details?.lunchBreak?.end)} `}
+                          <span className="text-nowrap">{`(${(workDay.details.lunchBreak.end - workDay.details.lunchBreak.start) / 60} min)`}</span>
+                        </p>
+                      </div>
                     )}
-                  </div>
-                )}
-                {workDay.lunchBreak && (
-                  <div className="flex flex-col items-center">
-                    <div className="flex mt-1 pt-2 border-t w-full border-zinc-600 gap-2 items-center justify-center">
-                      <svg
-                        stroke="currentColor"
-                        fill="currentColor"
-                        strokeWidth="0"
-                        role="img"
-                        viewBox="0 0 24 24"
-                        height="1em"
-                        width="1em"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path d="M6.619 13.59 1.444 8.427c-1.925-1.939-1.925-5.063 0-6.989l8.666 8.642-3.491 3.51m6.551-.42 8.51 8.49-1.76 1.74-8.48-8.48-8.502 8.48-1.741-1.74L13.12 9.739l-.25-.272a2.448 2.448 0 0 1 0-3.472L18.23.6l1.14 1.135-3.99 4.024 1.18 1.161 3.99-4.012 1.15 1.136-4.01 4 1.15 1.189 4.03-4.017L24 6.377l-5.4 5.353c-.95.96-2.51.96-3.46 0l-.27-.25z"></path>
-                      </svg>
-                    </div>
-                    <p>
-                      {workDay.lunchBreak.start}-{workDay.lunchBreak.end}{" "}
-                    </p>
-                    <p className="text-xs">
-                      ({workDay.lunchBreak.duration}min)
-                    </p>
-                  </div>
-                )}
-                {workDay.drivenLines && (
-                  <div className="flex mt-1 pt-2 border-t w-full border-zinc-600 gap-2 items-center justify-center">
-                    <p className="text-center text-xs">{workDay.drivenLines}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

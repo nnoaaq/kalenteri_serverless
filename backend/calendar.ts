@@ -71,19 +71,20 @@ export const getAllCalendars = async (
   }
 };
 type WorkDay = {
-  day: string;
-  identifier: string | null;
-  start: string | null;
-  end: string | null;
-  content: string[] | null;
-  lunchBreak: {
-    start: string | null;
-    end: string | null;
-    duration: number | null;
-  } | null;
-  duration: number | null;
-  drivenLines: string | null;
+  day?: string; // PÄIVÄMÄÄRÄ
+  summary?: string; // TL:DR (AJETUT LINJAT)
+  description?: string; // "PÄIVÄOHJELMA"
+  identifier?: string; // VUOROTUNNISTE
+  details?: {
+    start?: number; // VUORON ALKU UNIX-AIKALEIMANA
+    end?: number; // VUORON LOPPU UNIX-AIKALEIMANA
+    lunchBreak?: {
+      start?: number; // RUOKATAUON ALKU UNIX-AIKALEIMANA
+      end?: number; // RUOKATAUON LOPPU UNIX-AIKALEIMANA
+    };
+  };
 };
+
 /** 
 TALLENNETAAN LÄHETETYT TYÖPÄIVÄT KALENTERIIN
 */
@@ -97,6 +98,7 @@ export const saveEvents = async (
     if (!body) throw new Error("Body eksynyt matkalla");
     const { workDays }: { workDays: WorkDay[] } = body;
     const { calendarId } = body;
+    if (!calendarId) throw new Error("Kalenterin tunnniste kadonnut matkalla");
     // HAETAAN TULLEET COOKIET
     const cookies = event.cookies;
     const sessionId = cookies
@@ -131,33 +133,21 @@ export const saveEvents = async (
     // START.DATETIME = TAPAHTUMAN ALKU
     // END.DATETIME = TAPAHTUMAN LOPPU
     // DESCRIPTION = TAPAHTUMAN TEKSTI
-    const formatWorkDay = (start: string, end: string) => {
-      const diffMs = new Date(end).getTime() - new Date(start).getTime();
-      const totalMinutes = Math.floor(diffMs / 60000);
-
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-
-      return `${hours}:${String(minutes).padStart(2, "0")}`;
-    };
     const results = await Promise.allSettled(
       workDays.map((workDay) => {
+        if (!workDay.details?.start || !workDay.details?.end)
+          throw new Error("Vuoron aloitusaikaja lopetusaika puuttuu.");
         const calendarApiFormat = {
-          summary: workDay.drivenLines || "Työvuoro",
+          summary: workDay.summary,
           start: {
-            dateTime: workDay.start,
+            dateTime: new Date(workDay.details?.start * 1000).toISOString(),
             timeZone: "Europe/Helsinki",
           },
           end: {
-            dateTime: workDay.end,
+            dateTime: new Date(workDay.details?.end * 1000).toISOString(),
             timeZone: "Europe/Helsinki",
           },
-          description:
-            `Työpäivän pituus ${workDay.start && workDay.end && formatWorkDay(workDay.start, workDay.end)}min\n` +
-            `Ruokatauon pituus ${workDay.lunchBreak?.duration && workDay.lunchBreak.duration}min\n\n` +
-            workDay.content
-              ?.map((line) => line.replace(/\s*\t+\s*/g, " ").trim())
-              .join("\n\n"),
+          description: workDay.description,
         };
         // LÄHETETÄÄN VALMIS GOOGLEEN
         return calendar.events.insert({
@@ -166,12 +156,13 @@ export const saveEvents = async (
         });
       }),
     );
-
+    console.log(results);
     return {
       statusCode: 200,
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         success: true,
+        results: results,
       }),
     };
   } catch (error) {

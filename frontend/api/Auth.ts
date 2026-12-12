@@ -17,8 +17,11 @@ export const getAndRedirectToAuthUrl = async () => {
     const data: { url: string } = await res.json();
     if (!data.url) throw new Error("Linkkiä ei löytynyt");
     url = data.url;
-  } catch (error) {
-    console.log("VIRHE TAPAHTUNUT SERVER SIDE FUNKTIOSSA:: ", error);
+  } catch (error: any) {
+    console.error("Virhe tapahtunut getAndRedirectToAuthUrl:", error);
+    if (error instanceof Error || error instanceof TypeError) {
+      return { message: error.message };
+    }
   }
   if (url) {
     // SIIRRYTÄÄN SINNE
