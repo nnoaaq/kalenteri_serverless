@@ -26,7 +26,6 @@ export const handleFormSubmit = async (
     // LUODAAN PDF-PARSESTA PARSERI
     //const parser = new PDFParse({ data: await pdf.arrayBuffer() });
     const { totalPages, text } = await extractText(pdf, { mergePages: true });
-    console.log("----", text);
     // "PALAUTUSLAATIKKO" KÄSITELLYILLE PÄIVILLE
     let readyWorkDays: WorkDay[] = [];
     // HAETAAN PDF-TIEDOSTON SISÄLTÖ TEKSTINÄ

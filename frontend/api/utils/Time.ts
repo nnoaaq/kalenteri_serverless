@@ -7,9 +7,22 @@ export const createUnixTimeStamp = (date: string, time: string) => {
   // PILKOTAAN JOKAINEN OMAKSI NUMEROKSI
   const [day, month, year] = date.split(".").map(Number);
   const [hour, minute] = time.split(":").map(Number);
-  // LUODAAN DATE-OBJEKTI
-  const dateObj = new Date(year, month - 1, day, hour, minute);
-  return dateObj.getTime() / 1000;
+
+  // LUODAAN UTC-AIKAVYÖHYKKEELLÄ OLEVA DATEOBJEKTI
+  const utcMs = Date.UTC(year, month - 1, day, hour, minute, 0);
+  const utcDateObj = new Date(utcMs);
+
+  // LUODAAN SUOMEN AIKAVYÖHYKKEELLÄ OLEVA DATEOBJEKTI
+  const finnishDateObj = new Date(
+    utcDateObj.toLocaleString("en-US", { timeZone: "Europe/Helsinki" }),
+  );
+  const utcCheckDate = new Date(
+    utcDateObj.toLocaleString("en-US", { timeZone: "UTC" }),
+  );
+  const offsetMs = finnishDateObj.getTime() - utcCheckDate.getTime();
+
+  // VÄHENNETÄÄN AIKAVYÖHYKKEIDEN ERO
+  return Math.floor((utcMs - offsetMs) / 1000);
 };
 
 /** MUODOSTETAAN MERKKIJONO HH:MM ANNETUSTA UNIX-AIKALEIMASTA
@@ -22,6 +35,7 @@ export const formatUnixTime = (timestamp: number) => {
   return dateObj.toLocaleTimeString("fi-FI", {
     hour: "numeric",
     minute: "numeric",
+    timeZone: "Europe/Helsinki",
   });
 };
 
