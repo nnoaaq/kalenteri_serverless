@@ -50,10 +50,8 @@ export const saveToGoogleCalendar = async (
         workDays: filteredWorkDays,
       }),
     });
-    console.log("vastaus lisäyspyyntöön:", res);
-    const body = await res.json();
-    console.log(body);
     if (!res.ok) throw new Error(`Backend palautti statuksen (${res.status})`);
+    // EI TARVITSE PALAUTTAA MITÄÄN > KUTSUVA TRYCATCH HOITAA KÄYTTÄJÄLLE MENEMISEN
   } catch (error) {
     console.log("Virhe tapahtumien lisäyksessä:", error);
     throw error;

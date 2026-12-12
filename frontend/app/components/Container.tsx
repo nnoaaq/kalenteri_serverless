@@ -13,9 +13,11 @@ export const Container = ({
   const [verifyButtonIsPressed, setVerifyButtonIsPressed] = useState(false);
   const [state, formAction, isPending] = useActionState(handleFormSubmit, null);
   const [showError, setShowError] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [fileAdded, setFileAdded] = useState(false);
   useEffect(() => {
     setShowError(state?.error ?? null);
+    setShowSuccess(state?.success ?? false);
   }, [state]);
   /** KÄSITELLÄÄN TUNNISTAUTUMISEN ALOITUS */
   const handleVerifyButtonClick = async () => {
@@ -111,6 +113,26 @@ export const Container = ({
                 strokeWidth={1.5}
                 stroke="currentColor"
                 className="size-6 text-rose-700 cursor-pointer transition hover:scale-125"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18 18 6M6 6l12 12"
+                />
+              </svg>
+            </div>
+          )}
+          {showSuccess && (
+            <div className="border border-emerald-800/20 bg-emerald-800/10 p-2 rounded-xl text-zinc-200 flex justify-between">
+              <p>Työvuorojen tallentaminen onnistui</p>
+              <svg
+                onClick={() => setShowSuccess(false)}
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="size-6 text-emerald-700 cursor-pointer transition hover:scale-125"
               >
                 <path
                   strokeLinecap="round"
