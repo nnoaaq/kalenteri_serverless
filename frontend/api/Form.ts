@@ -1,7 +1,6 @@
 "use server";
 import { WorkDay } from "./../types/Day";
-import { PDFParse } from "pdf-parse";
-
+import { extractText } from "unpdf";
 import { saveToGoogleCalendar } from "./Calendar";
 import { createUnixTimeStamp, formatUnixTimeDifference } from "./utils/Time";
 
@@ -25,11 +24,13 @@ export const handleFormSubmit = async (
       throw new Error("Pdf-tiedosto vaaditaan");
     if (pdf.size >= 55555) throw new Error("Pdf-tiedosto on liian suuri");
     // LUODAAN PDF-PARSESTA PARSERI
-    const parser = new PDFParse({ data: await pdf.arrayBuffer() });
+    //const parser = new PDFParse({ data: await pdf.arrayBuffer() });
+    const { totalPages, text } = await extractText(pdf, { mergePages: true });
+    console.log("----", text);
     // "PALAUTUSLAATIKKO" KÄSITELLYILLE PÄIVILLE
     let readyWorkDays: WorkDay[] = [];
     // HAETAAN PDF-TIEDOSTON SISÄLTÖ TEKSTINÄ
-    const pdfText = (await parser.getText()).text;
+    const pdfText = text;
     // ETSITÄÄN TEKSTISTÄ PÄIVÄMÄÄRIÄ MUODOSSA 11.12.2026 TAI 1.2.2026
     const foundDays = [...pdfText.matchAll(/\d{1,2}\.\d{1,2}\.\d{4}/g)]
       .map((match, index, allMatches) => {
