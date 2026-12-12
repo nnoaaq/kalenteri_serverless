@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   serverExternalPackages: ["pdf-parse"], // KERROTAAN NEXT.JS ETTÄ TÄTÄ KÄYTETÄÄN ILMAN OPTIMOINTIA > SUORAAN NODE_MODULESSISTA
+  outputFileTracingIncludes: { "/**/*": ["./node_modules/pdf-parse/**/*"] },
   experimental: {
     agentFeedback: true,
   },
