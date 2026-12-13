@@ -79,7 +79,7 @@ const parsePdf = async (formData: FormData, calendarId: string) => {
         // ETSITÄÄN PILKOTUSTA TEKSTISTÄ VUOROTUNNISTEITA KUTEN AIK-13....MEK-133, EARATA, HSL
         const identifier =
           textContent.match(
-            /([A-ZÅÄÖ]{3}-[A-Z0-9]{1,3}|TVP|VAP|PEV|VLA|[A-ZÅÄÖ]{3,5})/,
+            /([A-ZÅÄÖ]{3}-[A-Z0-9]{1,3}|TVP|VAP|PEV|VLA|TAV|[A-ZÅÄÖ]{3,5})/,
           )?.[0] ?? null;
         // SÄILYTETÄÄN VAIN RIVIT, JOTKA ALKAVAT KELLONAJALLA (ELI ON MEILLE HYÖDYLLISTÄ)
         const rowsWithTimes = textContent

@@ -92,7 +92,7 @@ export const Container = ({
           ) : (
             <div className="flex justify-between items-center border border-border rounded-xl  shadow-md shadow-background p-2">
               <span className="flex gap-2">
-                <p>Ei yhteyttä Googleen</p>
+                <p className="text-nowrap">Ei yhteyttä Googleen</p>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
@@ -302,6 +302,15 @@ export const Container = ({
       </div>
       {state?.workDays && (
         <div className="p-2 w-full min-w-0 overflow-x-auto text-foreground/80">
+          <div className="grid grid-cols-[repeat(7,minmax(160px,1fr))] min-w-full gap-2 items-stretch text-center italic text-xs uppercase pb-2">
+            <div>Ma</div>
+            <div>Ti</div>
+            <div>Ke</div>
+            <div>To</div>
+            <div>Pe</div>
+            <div>La</div>
+            <div>Su</div>
+          </div>
           <div className="grid grid-cols-[repeat(7,minmax(160px,1fr))] min-w-full gap-2 items-stretch">
             {state.workDays.map((workDay) => (
               <div
